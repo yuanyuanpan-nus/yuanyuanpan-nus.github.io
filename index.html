@@ -299,6 +299,22 @@
       margin-bottom: 0.3rem;
       color: var(--text);
     }
+    .paper-list .paper-title a,
+    .research-item h3 a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.15em;
+    }
+    .paper-list .paper-title a:hover,
+    .research-item h3 a:hover {
+      text-decoration-thickness: 2px;
+    }
+    .paper-list .paper-title a:focus-visible,
+    .research-item h3 a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
     .paper-list .paper-authors {
       color: var(--text-muted);
       font-size: 0.875rem;
@@ -353,22 +369,44 @@
       margin-bottom: 0.35rem;
     }
 
-    .teaching-group { margin-bottom: 1.5rem; }
-    .teaching-group h3 { margin-bottom: 0.5rem; }
+    .teaching-group + .teaching-group {
+      margin-top: 1.15rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border);
+    }
+    .teaching-group h3 {
+      margin-top: 0;
+      margin-bottom: 0.15rem;
+    }
     .teaching-list {
       list-style: none;
-      font-size: 0.9375rem;
     }
-    .teaching-list li {
+    .course {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 15rem);
+      column-gap: 1.75rem;
+      align-items: baseline;
       padding: 0.4rem 0;
-      border-bottom: 1px solid var(--border);
     }
-    .teaching-list .course-name {
+    .course-name {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .course-detail {
+      margin-top: 0;
       font-size: 0.875rem;
-      color: var(--accent);
-      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-muted);
     }
-    .teaching-list li:last-child { border-bottom: none; }
+    .course-term {
+      margin: 0;
+      text-align: right;
+      font-size: 0.875rem;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
 
     .contact-links {
       display: flex;
@@ -474,6 +512,11 @@
       }
       .header-inner { flex-direction: column; align-items: stretch; }
       .tabs { justify-content: center; flex-wrap: wrap; }
+      .course {
+        grid-template-columns: 1fr;
+        row-gap: 0.2rem;
+      }
+      .course-term { text-align: left; }
     }
   </style>
 </head>
@@ -530,12 +573,12 @@
       <h2>Working Papers</h2>
       <ul class="paper-list">
         <li>
-          <span class="paper-title">Social Media and Stock Market Investments</span>
+          <span class="paper-title"><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4557783" target="_blank" rel="noopener noreferrer">Social Media and Stock Market Investments</a></span>
           <span class="paper-authors">with <a href="https://www.karstenmueller.com/" target="_blank" rel="noopener noreferrer">Karsten Müller</a>, <a href="https://carloschwarz.eu/" target="_blank" rel="noopener noreferrer">Carlo Schwarz</a></span>
           <span class="paper-status">Revise and Resubmit, Journal of Financial and Quantitative Analysis</span>
         </li>
         <li>
-          <span class="paper-title">Trading in Your Golden Years: The Effects of Early Pension Withdrawal on Individual Investments</span>
+          <span class="paper-title"><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4800429" target="_blank" rel="noopener noreferrer">Trading in Your Golden Years: The Effects of Early Pension Withdrawal on Individual Investments</a></span>
           <span class="paper-authors">with <a href="https://www.ushakrisna.com/" target="_blank" rel="noopener noreferrer">Sumit Agarwal</a>, <a href="https://discovery.nus.edu.sg/220-allaudeen-hameed" target="_blank" rel="noopener noreferrer">Allaudeen Hameed</a>, Chek Ann Tan</span>
           <span class="paper-status">Forthcoming, Review of Finance</span>
         </li>
@@ -544,12 +587,12 @@
       <h2>Work in Progress</h2>
       <ul class="paper-list">
         <li>
-          <span class="paper-title">Competing Signals: How Retail Investors Allocate Attention Between Macro and Micro News</span>
+          <span class="paper-title"><a href="https://www.dropbox.com/scl/fi/dbupd0dackx8kow2dxdl1/Macro_and_Micro_JMP.pdf?rlkey=h92gj0h260pijmol5lrqznvu9&amp;dl=0" target="_blank" rel="noopener noreferrer">Competing Signals: How Retail Investors Allocate Attention Between Macro and Micro News</a></span>
           <span class="paper-authors">Yuanyuan Pan</span>
           <span class="paper-status">Job Market Paper</span>
         </li>
         <li>
-          <span class="paper-title">Nominal Price Preferences, Investor Welfare and Market Quality</span>
+          <span class="paper-title"><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7465421" target="_blank" rel="noopener noreferrer">Nominal Price Preferences, Investor Welfare and Market Quality</a></span>
           <span class="paper-authors">with <a href="https://discovery.nus.edu.sg/220-allaudeen-hameed" target="_blank" rel="noopener noreferrer">Allaudeen Hameed</a>, <a href="https://sites.google.com/view/zhenghuini/home" target="_blank" rel="noopener noreferrer">Zhenghui Ni</a></span>
         </li>
         <li>
@@ -568,7 +611,7 @@
       <h2>Working Papers</h2>
 
       <article class="research-item">
-        <h3>Social Media and Stock Market Investments</h3>
+        <h3><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4557783" target="_blank" rel="noopener noreferrer">Social Media and Stock Market Investments</a></h3>
         <p class="research-meta">with <a href="https://www.karstenmueller.com/" target="_blank" rel="noopener noreferrer">Karsten Müller</a>, <a href="https://carloschwarz.eu/" target="_blank" rel="noopener noreferrer">Carlo Schwarz</a> · <span class="status">Revise and Resubmit, Journal of Financial and Quantitative Analysis</span></p>
         <p class="label">Abstract</p>
         <p>Using plausibly exogenous variation in regional Twitter adoption in the United States, we show that a 10% increase in social media usage causes a 2.5% rise in stock ownership. Consistent with lowering the costs of acquiring information, Twitter has larger effects in counties with low pre-existing stock market knowledge, improves knowledge about asset returns, and leads to a decline in the number of financial advisors. Social media also boosts interest in volatile “meme stocks” favored by retail investors. Our findings highlight the unique influence of social media on household portfolio decisions, distinct from other modern information technologies.</p>
@@ -577,7 +620,7 @@
       </article>
 
       <article class="research-item">
-        <h3>Trading in Your Golden Years: The Effects of Early Pension Withdrawal on Individual Investments</h3>
+        <h3><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4800429" target="_blank" rel="noopener noreferrer">Trading in Your Golden Years: The Effects of Early Pension Withdrawal on Individual Investments</a></h3>
         <p class="research-meta">with <a href="https://www.ushakrisna.com/" target="_blank" rel="noopener noreferrer">Sumit Agarwal</a>, <a href="https://discovery.nus.edu.sg/220-allaudeen-hameed" target="_blank" rel="noopener noreferrer">Allaudeen Hameed</a>, Chek Ann Tan · <span class="status">Forthcoming, Review of Finance</span></p>
         <p class="label">Abstract</p>
         <p>We examine the causal effects of a policy allowing early withdrawal of pension funds upon reaching age 55 on individuals’ investment behavior. Using transaction-level data from private brokerage accounts, we identify significant shifts in investment patterns following early withdrawals, including a 9% to 18% increase in trading volume. Individuals tend to trade more leveraged instruments and increase their portfolio volatility, thereby exposing their savings to greater financial risks. These effects are more pronounced among males and low-income individuals. Additionally, our analyses reveal that these trading behaviors lead to substantial losses, ultimately diminishing retirement wealth.</p>
@@ -588,16 +631,16 @@
       <h2>Work in Progress</h2>
 
       <article class="research-item">
-        <h3>Competing Signals: How Retail Investors Allocate Attention Between Macro and Micro News</h3>
+        <h3><a href="https://www.dropbox.com/scl/fi/dbupd0dackx8kow2dxdl1/Macro_and_Micro_JMP.pdf?rlkey=h92gj0h260pijmol5lrqznvu9&amp;dl=0" target="_blank" rel="noopener noreferrer">Competing Signals: How Retail Investors Allocate Attention Between Macro and Micro News</a></h3>
         <p class="research-meta">Yuanyuan Pan · <span class="status">Job Market Paper</span></p>
         <p class="label">Abstract</p>
         <p>Retail investors face competing signals when a firm’s earnings and major macroeconomic news arrive on the same day. Using granular brokerage data from Singapore, I show that on days with major foreign macro news, the post-earnings surge in retail trading of the announcing firm is about 30% lower than on days without macro news. This effect disappears when macro news contains no surprise, scales with the magnitude of the macro surprise, and weakens when the macroeconomic and earnings signals are directionally aligned. The same investors who withdraw from the announcing firm simultaneously trade more in the assets the macro signal is informative about. Among investors who still trade the announcing firm on macro release days, disagreement falls and order flow becomes more directional. These retained trades outperform the same investors’ non-macro-day trades by approximately 2.5 percentage points per annum, a differential that reflects better market timing rather than stock selection.</p>
         <p class="label">Presentations</p>
-        <p>2027 AFA PhD Student Poster Session</p>
+        <p>2027 AFA PhD Student Poster Session, National University of Singapore Brown Bag</p>
       </article>
 
       <article class="research-item">
-        <h3>Nominal Price Preferences, Investor Welfare and Market Quality</h3>
+        <h3><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7465421" target="_blank" rel="noopener noreferrer">Nominal Price Preferences, Investor Welfare and Market Quality</a></h3>
         <p class="research-meta">with <a href="https://discovery.nus.edu.sg/220-allaudeen-hameed" target="_blank" rel="noopener noreferrer">Allaudeen Hameed</a>, <a href="https://sites.google.com/view/zhenghuini/home" target="_blank" rel="noopener noreferrer">Zhenghui Ni</a></p>
         <p class="label">Abstract</p>
         <p>We show that a behavioral preference for low-priced stocks is individually costly but collectively beneficial: retail investors lose money by overweighting low-priced stocks, yet their presence sustains liquidity, price efficiency, and valuations for all market participants. We establish this using the Singapore Exchange’s Minimum Trading Price rule, which generated staggered, regulation-induced reverse splits, combined with proprietary account-level trades that trace causal effects on investor behavior and market outcomes. When a held stock is pushed out of the low-price tier, retail investors reduce both buying and selling by 77% and substitute into other low-priced stocks, preserving the price label rather than the underlying return distribution. Within-investor buy-minus-sell portfolios show that low-price trades underperform the same investor’s high-price trades by 2.8% per annum, particularly after the shock leads to reallocation into substitute low-priced stocks. The unchanged volatility and skewness of treated stocks confirm that investors react to salient prices rather than changes in lottery characteristics. At the stock level, expelling the low-price retail clientele produces the mirror image: liquidity deteriorates, price discovery slows, short-term reversals weaken, return co-movement re-sorts across price tiers, and valuations fall by 5%, with no concurrent change in fundamentals. A regulation designed to protect retail investors thus eliminates a source of market quality that benefited all participants, revealing a fundamental tension between investor protection and market quality in retail-dominated markets.</p>
@@ -623,28 +666,88 @@
       <div class="teaching-group">
         <h3>Graduate Courses (Master and MBA)</h3>
         <ul class="teaching-list">
-          <li><span class="course-name">Foundation of Investments</span> — TA for Karsten Müller (Spring 2022, 2023, 2024)</li>
-          <li><span class="course-name">Statistics and Analytics in Finance</span> — TA for Lee Yen Teik (Fall 2022, 2023, 2024)</li>
-          <li><span class="course-name">Investment Analysis and Management (MBA)</span> — TA for Karsten Müller (Spring 2024)</li>
-          <li><span class="course-name">Financial Technology and Analytics</span> — TA for Lee Yen Teik (Fall 2024)</li>
-          <li><span class="course-name">Applied Investment Strategies</span> — TA for Victor Ong Hock Keong (Fall 2023)</li>
+          <li class="course">
+            <div>
+              <p class="course-name">Foundation of Investments</p>
+              <p class="course-detail">Teaching assistant for Karsten Müller</p>
+            </div>
+            <p class="course-term">Spring 2022, 2023, 2024</p>
+          </li>
+          <li class="course">
+            <div>
+              <p class="course-name">Statistics and Analytics in Finance</p>
+              <p class="course-detail">Teaching assistant for Lee Yen Teik</p>
+            </div>
+            <p class="course-term">Fall 2022, 2023, 2024</p>
+          </li>
+          <li class="course">
+            <div>
+              <p class="course-name">Investment Analysis and Management (MBA)</p>
+              <p class="course-detail">Teaching assistant for Karsten Müller</p>
+            </div>
+            <p class="course-term">Spring 2024</p>
+          </li>
+          <li class="course">
+            <div>
+              <p class="course-name">Financial Technology and Analytics</p>
+              <p class="course-detail">Teaching assistant for Lee Yen Teik</p>
+            </div>
+            <p class="course-term">Fall 2024</p>
+          </li>
+          <li class="course">
+            <div>
+              <p class="course-name">Applied Investment Strategies</p>
+              <p class="course-detail">Teaching assistant for Victor Ong Hock Keong</p>
+            </div>
+            <p class="course-term">Fall 2023</p>
+          </li>
         </ul>
       </div>
 
       <div class="teaching-group">
         <h3>Undergraduate Courses</h3>
         <ul class="teaching-list">
-          <li><span class="course-name">Corporate Finance</span> — TA for Allaudeen Hameed (Fall 2024, 2026)</li>
-          <li><span class="course-name">FinTech and Financial Data Analytics</span> — TA for Lee Yen Teik (Spring 2024)</li>
-          <li><span class="course-name">Finance</span> — Tutor (Spring 2025)</li>
+          <li class="course">
+            <div>
+              <p class="course-name">Corporate Finance</p>
+              <p class="course-detail">Teaching assistant for Allaudeen Hameed</p>
+            </div>
+            <p class="course-term">Fall 2024, 2026</p>
+          </li>
+          <li class="course">
+            <div>
+              <p class="course-name">FinTech and Financial Data Analytics</p>
+              <p class="course-detail">Teaching assistant for Lee Yen Teik</p>
+            </div>
+            <p class="course-term">Spring 2024</p>
+          </li>
+          <li class="course">
+            <div>
+              <p class="course-name">Finance</p>
+              <p class="course-detail">Tutor</p>
+            </div>
+            <p class="course-term">Spring 2025</p>
+          </li>
         </ul>
       </div>
 
       <div class="teaching-group">
         <h3>Specialized Training Programs</h3>
         <ul class="teaching-list">
-          <li><span class="course-name">GSE Global Young Business Leader Programme</span> — Tutor (2022–2024, Summer and Winter Sessions)</li>
-          <li><span class="course-name">Finance with Python (AIDF Program)</span> — TA for Lee Yen Teik (Summer 2023)</li>
+          <li class="course">
+            <div>
+              <p class="course-name">GSE Global Young Business Leader Programme</p>
+              <p class="course-detail">Tutor</p>
+            </div>
+            <p class="course-term">2022–2024, Summer and Winter Sessions</p>
+          </li>
+          <li class="course">
+            <div>
+              <p class="course-name">Finance with Python (AIDF Program)</p>
+              <p class="course-detail">Teaching assistant for Lee Yen Teik</p>
+            </div>
+            <p class="course-term">Summer 2023</p>
+          </li>
         </ul>
       </div>
     </div>

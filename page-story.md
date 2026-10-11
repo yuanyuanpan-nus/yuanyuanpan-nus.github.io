@@ -24,16 +24,16 @@ I hold an M.S. in Statistics from NUS and a B.S. in Mathematics from Soochow Uni
 
 ## Working Papers
 
-+ Social Media and Stock Market Investments | with Karsten Müller, [Carlo Schwarz](https://carloschwarz.eu/) | Revise and Resubmit, Journal of Financial and Quantitative Analysis
++ [Social Media and Stock Market Investments](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4557783) | with Karsten Müller, [Carlo Schwarz](https://carloschwarz.eu/) | Revise and Resubmit, Journal of Financial and Quantitative Analysis
 
-+ Trading in Your Golden Years: The Effects of Early Pension Withdrawal on Individual Investments | with [Sumit Agarwal](https://www.ushakrisna.com/), [Allaudeen Hameed](https://discovery.nus.edu.sg/220-allaudeen-hameed), Chek Ann Tan | Forthcoming, Review of Finance
++ [Trading in Your Golden Years: The Effects of Early Pension Withdrawal on Individual Investments](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4800429) | with [Sumit Agarwal](https://www.ushakrisna.com/), [Allaudeen Hameed](https://discovery.nus.edu.sg/220-allaudeen-hameed), Chek Ann Tan | Forthcoming, Review of Finance
 
 
 ## Work in Progress
 
-+ Competing Signals: How Retail Investors Allocate Attention Between Macro and Micro News | Yuanyuan Pan | Job Market Paper
++ [Competing Signals: How Retail Investors Allocate Attention Between Macro and Micro News](https://www.dropbox.com/scl/fi/dbupd0dackx8kow2dxdl1/Macro_and_Micro_JMP.pdf?rlkey=h92gj0h260pijmol5lrqznvu9&dl=0) | Yuanyuan Pan | Job Market Paper
 
-+ Nominal Price Preferences, Investor Welfare and Market Quality | with [Allaudeen Hameed](https://discovery.nus.edu.sg/220-allaudeen-hameed), [Zhenghui Ni](https://sites.google.com/view/zhenghuini/home)
++ [Nominal Price Preferences, Investor Welfare and Market Quality](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7465421) | with [Allaudeen Hameed](https://discovery.nus.edu.sg/220-allaudeen-hameed), [Zhenghui Ni](https://sites.google.com/view/zhenghuini/home)
 
 + Observations from Your Neighbourhood: Peer Effects on Investment Decisions | with [Sumit Agarwal](https://www.ushakrisna.com/), [Allaudeen Hameed](https://discovery.nus.edu.sg/220-allaudeen-hameed), Jinze Song, Chek Ann Tan
 
