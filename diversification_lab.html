@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diversification Lab</title>
+<style>
+/* Layout: a lab bench. Missions across the top, stock shelf on the left, instruments (numbers + four charts) on the right. */
+:root {
+  --bg: #f4f7fa;
+  --surface: #ffffff;
+  --ink: #142230;
+  --ink-2: #48596a;
+  --muted: #8395a6;
+  --line: #dde4eb;
+  --accent: #0070c0;        /* the lecture's title blue */
+  --accent-soft: #e2eef8;
+  --accent-ink: #ffffff;
+  --key: #d6453a;           /* the lecture's red */
+  --key-soft: #fbe3e0;
+  --good: #0b8a3e;
+  --good-soft: #e1f3e8;
+  --diag: #2b3c4e;
+  --div-neg: #2a78d6;
+  --div-mid: #eef0f2;
+  --div-pos: #e34948;
+  --dot: #9aaaba;
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e151d; --surface: #15202b; --ink: #e6edf3; --ink-2: #a7b5c2; --muted: #6c7e8f;
+    --line: #253443; --accent: #3d9be6; --accent-soft: #14304a; --accent-ink: #06121d;
+    --key: #ef6a5c; --key-soft: #3a1f1d; --good: #3fbf6c; --good-soft: #13301f; --diag: #c9d4de;
+    --div-neg: #3987e5; --div-mid: #2a333c; --div-pos: #e66767; --dot: #5d6f80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e151d; --surface: #15202b; --ink: #e6edf3; --ink-2: #a7b5c2; --muted: #6c7e8f;
+  --line: #253443; --accent: #3d9be6; --accent-soft: #14304a; --accent-ink: #06121d;
+  --key: #ef6a5c; --key-soft: #3a1f1d; --good: #3fbf6c; --good-soft: #13301f; --diag: #c9d4de;
+  --div-neg: #3987e5; --div-mid: #2a333c; --div-pos: #e66767; --dot: #5d6f80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1260px; margin: 0 auto; display: grid; gap: 18px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* header */
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+h1 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 700; letter-spacing: -.01em; }
+h1 span { color: var(--accent); }
+.lede { color: var(--ink-2); max-width: 62ch; margin-top: 4px; }
+.datanote { font-size: 12.5px; color: var(--ink-2); max-width: 40ch; }
+
+/* panels */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+.panel h2 { font-size: 15px; font-weight: 600; }
+.panel .sub { font-size: 13px; color: var(--ink-2); }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+
+/* missions */
+.missions-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.progress { font-size: 13px; color: var(--ink-2); }
+.progress b { color: var(--ink); }
+.missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.mission { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; background: var(--surface); }
+.mission .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.mission h3 { font-size: 14px; font-weight: 600; }
+.mission .task { font-size: 13px; color: var(--ink-2); }
+.mission .lesson { font-size: 13px; color: var(--ink); }
+.chip-status { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; background: var(--bg); color: var(--ink-2); white-space: nowrap; }
+.mission.done { border-color: var(--good); background: var(--good-soft); }
+.mission.done .chip-status { background: var(--good); color: var(--surface); }
+.mission .go { justify-self: start; margin-top: 2px; font-size: 12.5px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.mission .go:hover { border-color: var(--accent); color: var(--accent); }
+
+/* main grid */
+.main { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 920px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.left { display: grid; gap: 18px; min-width: 0; }
+.right { display: grid; gap: 18px; min-width: 0; }
+
+/* presets + chips */
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.preset { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.preset:hover { border-color: var(--accent); color: var(--accent); }
+.group { margin-top: 10px; }
+.group-name { font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.stock {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 13.5px;
+  transition: background .12s, border-color .12s;
+}
+.stock .sd { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.stock:hover { border-color: var(--accent); }
+.stock[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.stock[aria-pressed="true"] .sd { color: var(--accent-ink); opacity: .85; }
+
+/* your portfolio list */
+.holdings { display: grid; gap: 6px; }
+.holding { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 13.5px; }
+.holding .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.holding .wt { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-2); min-width: 4.2ch; text-align: right; }
+.holding .x { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 4px; }
+.holding .x:hover { color: var(--key); }
+.holding input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 0 0 4px; }
+.toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+.toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
+.empty { font-size: 13.5px; color: var(--ink-2); }
+
+/* number tiles */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
+.tile .lab { font-size: 12.5px; color: var(--ink-2); }
+.tile .val { font-family: var(--font-mono); font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 2px; }
+.tile .note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.tile.risk { border-color: var(--accent); }
+.tile.risk .val { color: var(--accent); }
+.tile.removed .val { color: var(--key); }
+.removed-bar { height: 6px; background: var(--key-soft); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+.removed-bar i { display: block; height: 100%; background: var(--key); border-radius: 3px; transition: width .3s; }
+.explain { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 12px 14px; font-size: 14.5px; }
+.explain b { font-weight: 600; }
+
+/* charts */
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 1120px) { .charts { grid-template-columns: minmax(0, 1fr); } }
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart svg text { font-family: var(--font-sans); fill: var(--ink-2); font-size: 11.5px; }
+.chart svg .tick { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.chart svg .lbl { fill: var(--ink); font-size: 12px; font-weight: 500; }
+.chart svg .lbl-accent { fill: var(--accent); font-weight: 600; font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-2); margin-top: 6px; }
+.legend i { display: inline-block; vertical-align: middle; margin-right: 5px; }
+.sw-line { width: 16px; height: 3px; border-radius: 2px; }
+.sw-dot { width: 10px; height: 10px; border-radius: 50%; }
+.gradbar { width: 120px; height: 8px; border-radius: 4px; display: inline-block; vertical-align: middle; margin: 0 6px; }
+.tip {
+  position: absolute; pointer-events: none; z-index: 5; background: var(--ink); color: var(--surface);
+  font-size: 12.5px; line-height: 1.4; padding: 7px 9px; border-radius: 6px; max-width: 240px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .18);
+}
+.tip b { font-weight: 600; }
+.tip .num { font-size: 12px; }
+
+/* table */
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+th, td { padding: 5px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 600; color: var(--ink-2); font-size: 12.5px; }
+td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+tr.sum td { font-weight: 600; }
+td.pf, th.pf { background: var(--accent-soft); }
+.linkbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+.linkbtn:hover { border-color: var(--accent); color: var(--accent); }
+footer { font-size: 12.5px; color: var(--ink-2); display: grid; gap: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Investments · Portfolio risk and return</div>
+      <h1>Diversification <span>Lab</span></h1>
+      <p class="lede">Build a portfolio from 23 real stocks and watch what happens to its risk. Click a stock to add it, click again to remove it.</p>
+    </div>
+    <p class="datanote">Real annual returns, 2016 to 2025, dividends included. Risk is the standard deviation of a portfolio's yearly returns.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="mh">
+    <div class="missions-head">
+      <h2 id="mh">Missions</h2>
+      <span class="progress" id="progress"></span>
+    </div>
+    <div class="missions" id="missions"></div>
+  </section>
+
+  <div class="main">
+    <div class="left">
+      <section class="panel" aria-labelledby="ph">
+        <div class="panel-head"><h2 id="ph">Pick your stocks</h2><span class="sub">risk shown as σ</span></div>
+        <div class="presets" id="presets"></div>
+        <div id="shelf"></div>
+      </section>
+      <section class="panel" aria-labelledby="yh">
+        <div class="panel-head"><h2 id="yh">Your portfolio</h2><span class="sub" id="count"></span></div>
+        <label class="toggle"><input type="checkbox" id="equal" checked> Equal weights</label>
+        <div class="holdings" id="holdings"></div>
+      </section>
+    </div>
+
+    <div class="right">
+      <div class="tiles">
+        <div class="tile"><div class="lab">Average return</div><div class="val" id="t-ret">–</div><div class="note">per year</div></div>
+        <div class="tile risk"><div class="lab">Risk of your portfolio</div><div class="val" id="t-risk">–</div><div class="note" id="t-risk-note">σ per year</div></div>
+        <div class="tile"><div class="lab">Risk if they all moved together</div><div class="val" id="t-avg">–</div><div class="note">weighted average of σ</div></div>
+        <div class="tile removed"><div class="lab">Risk removed by diversification</div><div class="val" id="t-rem">–</div><div class="removed-bar"><i id="t-rem-bar" style="width:0"></i></div></div>
+      </div>
+      <p class="explain" id="explain"></p>
+
+      <div class="charts">
+        <section class="panel" aria-labelledby="c1h">
+          <div class="panel-head"><h2 id="c1h">Risk and return map</h2><span class="sub">left = safer, up = more return</span></div>
+          <div class="chart" id="scatter"></div>
+          <div class="legend">
+            <span><i class="sw-dot" style="background:var(--accent)"></i>Your portfolio</span>
+            <span><i class="sw-dot" style="background:var(--ink-2)"></i>Stocks you hold</span>
+            <span><i class="sw-dot" style="background:var(--dot)"></i>Other stocks</span>
+            <span><i class="sw-line" style="background:var(--accent);opacity:.45"></i>Your last moves</span>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="c2h">
+          <div class="panel-head"><h2 id="c2h">Growth of HK$100,000</h2><span class="sub">end of 2015 to end of 2025</span></div>
+          <div class="chart" id="growth"></div>
+          <div class="legend">
+            <span><i class="sw-line" style="background:var(--accent)"></i>Your portfolio</span>
+            <span><i class="sw-line" style="background:var(--ink-2);height:2px"></i>S&amp;P 500 (dashed)</span>
+            <span><i class="sw-line" style="background:var(--dot);height:2px"></i>Each stock you hold</span>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="c3h">
+          <div class="panel-head"><h2 id="c3h">How your stocks move together</h2><span class="sub" id="avgcorr"></span></div>
+          <div class="chart" id="corr"></div>
+          <div class="legend" id="corrlegend"></div>
+        </section>
+        <section class="panel" aria-labelledby="c4h">
+          <div class="panel-head"><h2 id="c4h">More stocks, less risk?</h2><span class="sub">you vs. random portfolios</span></div>
+          <div class="chart" id="curve"></div>
+          <div class="legend">
+            <span><i class="sw-dot" style="background:var(--accent)"></i>Your portfolio</span>
+            <span><i class="sw-line" style="background:var(--ink-2)"></i>Average random portfolio</span>
+            <span><i class="sw-line" style="background:var(--accent-soft);height:8px"></i>Middle 80% of random portfolios</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="th">
+        <div class="panel-head"><h2 id="th">The numbers</h2><button class="linkbtn" id="tabletoggle" aria-expanded="false">Show yearly returns</button></div>
+        <div class="tablewrap" id="tablewrap" hidden></div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p>Source: Yahoo Finance, calendar-year total returns (dividends reinvested), 2016–2025. Hong Kong stocks are in HKD, which is pegged to the US dollar. Portfolios are rebalanced to your weights every year.</p>
+    <p>Past returns are not forecasts. This lab is for learning about diversification, not for picking investments.</p>
+  </footer>
+</div>
+
+<script>
+const DATA = {"years":[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"stocks":[{"t":"DAL","ticker":"DAL","name":"Delta Air Lines","ind":"Airlines","r":[-1.3482,16.2278,-8.6609,20.3773,-30.7663,-2.8102,-15.9161,23.029,52.004,16.0882]},{"t":"UAL","ticker":"UAL","name":"United Airlines","ind":"Airlines","r":[27.1902,-7.5192,24.2285,5.2072,-50.9025,1.2254,-13.8876,9.443,135.3369,15.1596]},{"t":"AAL","ticker":"AAL","name":"American Airlines","ind":"Airlines","r":[11.4809,12.3981,-37.6891,-9.5719,-44.8107,13.8871,-29.1759,8.0189,26.8559,-12.0482]},{"t":"LUV","ticker":"LUV","name":"Southwest Airlines","ind":"Airlines","r":[16.7957,32.3984,-28.2133,17.7216,-13.3209,-8.0884,-21.4052,-11.8241,19.1123,25.6171]},{"t":"XOM","ticker":"XOM","name":"ExxonMobil","ind":"Oil & gas","r":[19.8821,-3.8069,-15.0933,7.2329,-36.211,57.5755,87.4091,-6.2615,11.2616,15.9772]},{"t":"CVX","ticker":"CVX","name":"Chevron","ind":"Oil & gas","r":[36.6614,10.5896,-9.7474,15.2736,-25.9521,46.2413,58.4623,-13.6327,1.2871,10.1044]},{"t":"RIG","ticker":"RIG","name":"Transocean (oil driller)","ind":"Oil & gas","r":[19.063,-27.5441,-35.0187,-0.8646,-66.4244,19.4805,65.2174,39.2544,-40.9449,10.1333]},{"t":"AAPL","ticker":"AAPL","name":"Apple","ind":"Tech","r":[12.4804,48.4643,-5.3902,88.9578,82.3067,34.6482,-26.4042,49.008,30.7053,9.0526]},{"t":"MSFT","ticker":"MSFT","name":"Microsoft","ind":"Tech","r":[15.0778,40.7306,20.7953,57.5581,42.5341,52.477,-28.0248,58.1913,12.9273,15.5842]},{"t":"GOOGL","ticker":"GOOGL","name":"Alphabet (Google)","ind":"Tech","r":[1.856,32.9295,-0.8012,28.1762,30.8536,65.2958,-39.0896,58.3248,36.0056,65.9936]},{"t":"KO","ticker":"KO","name":"Coca-Cola","ind":"Consumer","r":[-0.3571,14.3821,6.7735,20.5994,2.4691,11.3725,10.6096,-4.4345,8.8775,15.6]},{"t":"PG","ticker":"PG","name":"Procter & Gamble","ind":"Consumer","r":[9.3603,12.6952,3.5695,39.7004,14.1525,20.5221,-5.048,-0.8577,17.2538,-12.2599]},{"t":"WMT","ticker":"WMT","name":"Walmart","ind":"Consumer","r":[16.0312,46.5607,-3.432,30.163,23.3224,1.9708,-0.4639,12.8814,73.9923,24.4897]},{"t":"MCD","ticker":"MCD","name":"McDonald's","ind":"Consumer","r":[6.2061,45.0502,5.7792,13.9715,11.2968,27.7881,0.5082,15.062,0.1366,7.8887]},{"t":"JNJ","ticker":"JNJ","name":"Johnson & Johnson","ind":"Health care","r":[15.3292,24.4253,-5.1315,16.22,10.8237,11.4381,5.9749,-8.5784,-4.8115,47.4795]},{"t":"PFE","ticker":"PFE","name":"Pfizer","ind":"Health care","r":[4.4249,15.9018,24.8189,-6.9079,3.0695,66.6951,-10.408,-41.2641,-2.2171,0.647]},{"t":"JPM","ticker":"JPM","name":"JPMorgan Chase","ind":"Banks","r":[34.5363,26.7588,-6.6238,47.257,-5.5348,27.7458,-12.6412,30.6267,44.2881,37.2663]},{"t":"NEE","ticker":"NEE","name":"NextEra Energy","ind":"Utilities","r":[18.4298,34.396,14.3037,42.6858,30.0643,23.3926,-8.5441,-25.293,21.4646,15.4752]},{"t":"0700","ticker":"0700.HK","name":"Tencent","ind":"Hong Kong","r":[24.7982,114.5599,-22.48,19.9738,51.1492,-19.0546,-24.2949,-6.7894,44.2188,43.9326]},{"t":"0005","ticker":"0005.HK","name":"HSBC","ind":"Hong Kong","r":[8.5213,35.9102,-14.53,0.13,-33.1964,19.7656,8.0419,39.1034,32.8154,70.2794]},{"t":"0293","ticker":"0293.HK","name":"Cathay Pacific","ind":"Hong Kong","r":[-22.0589,18.8235,-6.9539,6.8109,-28.1529,-11.3731,33.3333,-4.2254,26.4167,39.2433]},{"t":"0883","ticker":"0883.HK","name":"CNOOC","ind":"Hong Kong","r":[24.88,21.2781,12.7861,13.6272,-40.1482,18.9737,46.9813,44.8994,57.7457,19.7825]},{"t":"GLD","ticker":"GLD","name":"Gold (SPDR Gold ETF)","ind":"Gold","r":[8.0327,12.8091,-1.941,17.8557,24.8146,-4.1489,-0.7721,12.6916,26.6569,63.6765]},{"t":"SPY","ticker":"SPY","name":"S&P 500 (index fund)","ind":"Benchmark","r":[11.9979,21.7054,-4.569,31.2239,18.3317,28.7287,-18.1754,26.1758,24.8865,17.7191]}]};
+
+const SHORT = { DAL: "Delta", UAL: "United", AAL: "American", LUV: "Southwest", XOM: "ExxonMobil", CVX: "Chevron",
+  RIG: "Transocean", AAPL: "Apple", MSFT: "Microsoft", GOOGL: "Alphabet", KO: "Coca-Cola", PG: "P&G", WMT: "Walmart",
+  MCD: "McDonald's", JNJ: "J&J", PFE: "Pfizer", JPM: "JPMorgan", NEE: "NextEra", "0700": "Tencent", "0005": "HSBC",
+  "0293": "Cathay Pacific", "0883": "CNOOC", GLD: "Gold", SPY: "S&P 500" };
+
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+const sdev = a => { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const corr = (a, b) => { const ma = mean(a), mb = mean(b); let sab = 0, sa = 0, sb = 0;
+  for (let i = 0; i < a.length; i++) { sab += (a[i] - ma) * (b[i] - mb); sa += (a[i] - ma) ** 2; sb += (b[i] - mb) ** 2; }
+  return sab / Math.sqrt(sa * sb); };
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const pct = x => f1(x) + "%";
+const signed = x => (x > 0 ? "+" : x < 0 ? "−" : "") + f1(Math.abs(x)) + "%";
+const fmtR = x => (x < 0 ? "−" : "") + Math.abs(x).toFixed(2);
+
+const YEARS = DATA.years;
+const ALL = DATA.stocks.map(s => ({ ...s, short: SHORT[s.t] || s.name, mean: mean(s.r), sd: sdev(s.r) }));
+const BY = Object.fromEntries(ALL.map(s => [s.t, s]));
+const BENCH = BY.SPY;
+const STOCKS = ALL.filter(s => s.t !== "SPY");
+const INDS = [...new Set(STOCKS.map(s => s.ind))];
+const AIRLINES = ["DAL", "UAL", "AAL", "LUV"];
+
+const state = { sel: ["DAL", "XOM"], equal: true, w: {}, trail: [] };
+
+function weights() {
+  if (!state.sel.length) return [];
+  if (state.equal) return state.sel.map(() => 1 / state.sel.length);
+  const raw = state.sel.map(t => Math.max(0, state.w[t] ?? 50));
+  const tot = raw.reduce((s, x) => s + x, 0);
+  return tot > 0 ? raw.map(x => x / tot) : state.sel.map(() => 1 / state.sel.length);
+}
+
+function portfolio() {
+  const n = state.sel.length;
+  if (!n) return null;
+  const w = weights();
+  const rs = state.sel.map(t => BY[t].r);
+  const r = YEARS.map((_, y) => rs.reduce((s, a, i) => s + w[i] * a[y], 0));
+  const m = mean(r), s = sdev(r);
+  const wavg = state.sel.reduce((acc, t, i) => acc + w[i] * BY[t].sd, 0);
+  let cs = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) cs.push(corr(rs[i], rs[j]));
+  const avgCorr = cs.length ? mean(cs) : null;
+  let worst = 0; r.forEach((x, i) => { if (x < r[worst]) worst = i; });
+  return { n, w, r, mean: m, sd: s, wavg, removed: wavg - s, avgCorr, worstYear: YEARS[worst], worstR: r[worst] };
+}
+
+function growth(r) { const v = [100000]; r.forEach(x => v.push(v[v.length - 1] * (1 + x / 100))); return v; }
+
+/* ---------------- missions ---------------- */
+const MISSIONS = [
+  { id: "partner", title: "Find Delta a partner", task: "Hold Delta plus exactly one other stock. Get risk below 15%.",
+    start: ["DAL"], startLabel: "Start with Delta",
+    check: p => p && p.n === 2 && state.sel.includes("DAL") && p.sd < 15,
+    lesson: p => `Delta + ${BY[state.sel.find(t => t !== "DAL")].short}: risk ${pct(p.sd)}. The best partners are calm stocks that don't move with airlines.` },
+  { id: "airlines", title: "The airline trap", task: "Hold all four airlines and nothing else. Is that diversified?",
+    start: AIRLINES, startLabel: "Load the airlines",
+    check: p => p && p.n === 4 && AIRLINES.every(t => state.sel.includes(t)),
+    lesson: p => `Four stocks, but risk is ${pct(p.sd)}, higher than Delta alone (${pct(BY.DAL.sd)}). Their average correlation is ${fmtR(p.avgCorr)}.` },
+  { id: "opposites", title: "Opposites attract", task: "Find two stocks with a correlation below −0.3. Hold just those two.",
+    check: p => p && p.n === 2 && p.avgCorr < -0.3,
+    lesson: p => `${BY[state.sel[0]].short} and ${BY[state.sel[1]].short}: correlation ${fmtR(p.avgCorr)}. When one had a bad year, the other tended to have a good one.` },
+  { id: "calm", title: "Calmer than the market", task: "With at least 3 stocks, get risk below the S&P 500's.",
+    check: p => p && p.n >= 3 && p.sd < BENCH.sd,
+    lesson: p => `Your risk ${pct(p.sd)} vs. the S&P 500's ${pct(BENCH.sd)}, using only ${p.n} stocks.` },
+  { id: "ten", title: "Under 10%", task: "Get risk below 10% using 2 to 5 stocks.",
+    check: p => p && p.n >= 2 && p.n <= 5 && p.sd < 10,
+    lesson: p => `Risk ${pct(p.sd)} with ${p.n} stocks. Low own risk and low correlation together do the job.` },
+  { id: "y2022", title: "Survive 2022", task: "The S&P 500 lost 18% in 2022. Build a portfolio of 3+ stocks that made money that year.",
+    check: p => p && p.n >= 3 && p.r[YEARS.indexOf(2022)] > 0,
+    lesson: p => `Your 2022 return: ${signed(p.r[YEARS.indexOf(2022)])}. Stocks that move differently can cushion a bad year.` },
+];
+let done = {};
+try { done = JSON.parse(localStorage.getItem("divlab-done") || "{}") || {}; } catch (e) { done = {}; }
+const lastLesson = {};
+
+function renderMissions(p) {
+  MISSIONS.forEach(m => {
+    if (m.check(p)) { done[m.id] = true; lastLesson[m.id] = m.lesson(p); }
+  });
+  try { localStorage.setItem("divlab-done", JSON.stringify(done)); } catch (e) {}
+  const box = document.getElementById("missions");
+  box.innerHTML = "";
+  MISSIONS.forEach(m => {
+    const d = !!done[m.id];
+    const card = document.createElement("div");
+    card.className = "mission" + (d ? " done" : "");
+    card.innerHTML = `<div class="top"><h3>${m.title}</h3><span class="chip-status">${d ? "✓ Done" : "To do"}</span></div>
+      <p class="task">${m.task}</p>${d && lastLesson[m.id] ? `<p class="lesson">${lastLesson[m.id]}</p>` : ""}`;
+    if (m.start && !d) {
+      const b = document.createElement("button");
+      b.className = "go"; b.type = "button"; b.textContent = m.startLabel;
+      b.addEventListener("click", () => setSel(m.start.slice()));
+      card.appendChild(b);
+    }
+    box.appendChild(card);
+  });
+  const k = MISSIONS.filter(m => done[m.id]).length;
+  document.getElementById("progress").innerHTML = `<b>${k}</b> of ${MISSIONS.length} done`;
+}
+
+/* ---------------- picker ---------------- */
+const PRESETS = [
+  ["Delta only", ["DAL"]], ["Delta + United", ["DAL", "UAL"]], ["Delta + ExxonMobil", ["DAL", "XOM"]],
+  ["Four airlines", AIRLINES], ["One per industry", ["DAL", "XOM", "MSFT", "KO", "JNJ", "JPM", "NEE", "0700", "GLD"]],
+  ["Everything", STOCKS.map(s => s.t)], ["Clear", []],
+];
+function renderPresets() {
+  const box = document.getElementById("presets");
+  PRESETS.forEach(([label, sel]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "preset"; b.textContent = label;
+    b.addEventListener("click", () => { if (!sel.length) state.trail = []; setSel(sel.slice()); });
+    box.appendChild(b);
+  });
+}
+function renderShelf() {
+  const shelf = document.getElementById("shelf");
+  shelf.innerHTML = "";
+  INDS.forEach(ind => {
+    const g = document.createElement("div"); g.className = "group";
+    g.innerHTML = `<div class="group-name">${ind}</div>`;
+    const chips = document.createElement("div"); chips.className = "chips";
+    STOCKS.filter(s => s.ind === ind).forEach(s => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "stock"; b.dataset.t = s.t;
+      b.setAttribute("aria-pressed", state.sel.includes(s.t));
+      b.title = `${s.name}: average return ${pct(s.mean)}, risk ${pct(s.sd)}`;
+      b.innerHTML = `<span>${esc(s.short)}</span><span class="sd">${f1(s.sd)}</span>`;
+      b.addEventListener("click", () => toggle(s.t));
+      chips.appendChild(b);
+    });
+    g.appendChild(chips); shelf.appendChild(g);
+  });
+}
+function syncShelf() {
+  document.querySelectorAll(".stock").forEach(b => b.setAttribute("aria-pressed", state.sel.includes(b.dataset.t)));
+}
+function renderHoldings(p) {
+  const box = document.getElementById("holdings");
+  box.innerHTML = "";
+  document.getElementById("count").textContent = state.sel.length === 1 ? "1 stock" : `${state.sel.length} stocks`;
+  if (!state.sel.length) { box.innerHTML = `<p class="empty">No stocks yet. Pick one on the left, or try a preset.</p>`; return; }
+  state.sel.forEach((t, i) => {
+    const row = document.createElement("div"); row.className = "holding";
+    row.innerHTML = `<span class="nm">${esc(BY[t].name)}</span><span class="wt" id="wt-${t}">${Math.round(p.w[i] * 100)}%</span>`;
+    const x = document.createElement("button");
+    x.className = "x"; x.type = "button"; x.setAttribute("aria-label", `Remove ${BY[t].name}`); x.textContent = "×";
+    x.addEventListener("click", () => toggle(t));
+    row.appendChild(x);
+    if (!state.equal) {
+      const sl = document.createElement("input");
+      sl.type = "range"; sl.min = 0; sl.max = 100; sl.value = state.w[t] ?? 50; sl.id = "w-" + t;
+      sl.setAttribute("aria-label", `Weight of ${BY[t].name}`);
+      sl.addEventListener("input", () => { state.w[t] = +sl.value; update(false, true); });
+      sl.addEventListener("change", () => { state.w[t] = +sl.value; update(true); });
+      row.appendChild(sl);
+    }
+    box.appendChild(row);
+  });
+}
+
+function toggle(t) {
+  const i = state.sel.indexOf(t);
+  if (i >= 0) state.sel.splice(i, 1); else state.sel.push(t);
+  update(true);
+}
+function setSel(sel) { state.sel = sel; update(true); }
+
+/* ---------------- tiles + explanation ---------------- */
+function renderTiles(p) {
+  const $ = id => document.getElementById(id);
+  if (!p) {
+    ["t-ret", "t-risk", "t-avg", "t-rem"].forEach(id => $(id).textContent = "–");
+    $("t-rem-bar").style.width = "0";
+    $("t-risk-note").textContent = "σ per year";
+    $("explain").innerHTML = "Pick a stock to start. Try <b>Delta</b>, then add a second stock.";
+    return;
+  }
+  $("t-ret").textContent = pct(p.mean);
+  $("t-risk").textContent = pct(p.sd);
+  $("t-risk-note").textContent = `worst year ${p.worstYear}: ${signed(p.worstR)}`;
+  $("t-avg").textContent = pct(p.wavg);
+  $("t-rem").textContent = p.n > 1 ? f1(p.removed) + " pts" : "0.0 pts";
+  $("t-rem-bar").style.width = p.n > 1 ? Math.max(0, Math.min(100, 100 * p.removed / p.wavg)) + "%" : "0";
+  let txt;
+  if (p.n === 1) {
+    const s = BY[state.sel[0]];
+    txt = `<b>${s.name}</b> on its own: average return ${pct(s.mean)}, risk ${pct(s.sd)}. Add a second stock and watch the risk.`;
+  } else {
+    const c = p.avgCorr;
+    const how = c > 0.6 ? "they move together a lot" : c > 0.3 ? "they often move together" : c > 0.1 ? "they move together only a little" : c >= -0.3 ? "they are almost unrelated" : "they tend to move in opposite directions";
+    txt = `If your ${p.n} stocks always moved together, risk would be <b>${pct(p.wavg)}</b>. Their average correlation is <b>${fmtR(c)}</b> (${how}), so your risk is <b>${pct(p.sd)}</b>. Diversification removed <b>${f1(p.removed)} points</b> of risk.`;
+  }
+  $("explain").innerHTML = txt;
+}
+
+/* ---------------- SVG helpers ---------------- */
+const NS = "http://www.w3.org/2000/svg";
+function S(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function cssv(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function svgFor(id, h) {
+  const box = document.getElementById(id);
+  box.innerHTML = "";
+  const w = Math.max(280, box.clientWidth || 500);
+  const svg = S("svg", { viewBox: `0 0 ${w} ${h}`, height: h, role: "img" }, box);
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+  return { box, svg, w, h, tip };
+}
+function showTip(c, html, x, y) {
+  c.tip.innerHTML = html; c.tip.hidden = false;
+  const tw = c.tip.offsetWidth, th = c.tip.offsetHeight;
+  let left = x + 12, top = y - th - 10;
+  if (left + tw > c.w) left = x - tw - 12;
+  if (top < 0) top = y + 14;
+  c.tip.style.left = Math.max(0, left) + "px"; c.tip.style.top = top + "px";
+}
+function hideTip(c) { c.tip.hidden = true; }
+function niceStep(range, target) { const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
+function gridY(svg, m, w, y, ticks, fmt) {
+  ticks.forEach(t => {
+    S("line", { x1: m.l, x2: w - m.r, y1: y(t), y2: y(t), stroke: cssv("--line"), "stroke-width": 1 }, svg);
+    S("text", { x: m.l - 6, y: y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = fmt(t);
+  });
+}
+
+/* ---------------- chart 1: risk / return map ---------------- */
+function renderScatter(p) {
+  const c = svgFor("scatter", 330);
+  const m = { l: 46, r: 16, t: 14, b: 40 };
+  const x = v => m.l + (v / 50) * (c.w - m.l - m.r);
+  const y = v => m.t + (1 - (v + 10) / 45) * (c.h - m.t - m.b);
+  gridY(c.svg, m, c.w, y, [-10, 0, 10, 20, 30], t => t + "%");
+  [0, 10, 20, 30, 40, 50].forEach(t => S("text", { x: x(t), y: c.h - m.b + 16, "text-anchor": "middle", class: "tick" }, c.svg).textContent = t + "%");
+  S("text", { x: (m.l + c.w - m.r) / 2, y: c.h - 4, "text-anchor": "middle" }, c.svg).textContent = "Risk (σ per year)";
+  S("text", { x: 12, y: (m.t + c.h - m.b) / 2, transform: `rotate(-90 12 ${(m.t + c.h - m.b) / 2})`, "text-anchor": "middle" }, c.svg).textContent = "Average return";
+
+  const sel = new Set(state.sel);
+  STOCKS.forEach(s => {
+    const held = sel.has(s.t);
+    S("circle", { cx: x(s.sd), cy: y(s.mean), r: held ? 5.5 : 4.5, fill: held ? cssv("--ink-2") : cssv("--dot"), "fill-opacity": held ? 1 : 0.6, stroke: cssv("--surface"), "stroke-width": 2 }, c.svg);
+    if (held && state.sel.length <= 10) S("text", { x: x(s.sd) + 8, y: y(s.mean) + 4, class: "lbl" }, c.svg).textContent = s.short;
+  });
+  // benchmark
+  const bx = x(BENCH.sd), by = y(BENCH.mean);
+  S("path", { d: `M${bx} ${by - 7} L${bx + 7} ${by} L${bx} ${by + 7} L${bx - 7} ${by} Z`, fill: cssv("--surface"), stroke: cssv("--ink-2"), "stroke-width": 1.8 }, c.svg);
+  S("text", { x: bx + 10, y: by - 6, class: "lbl" }, c.svg).textContent = "S&P 500";
+  // trail
+  const tr = state.trail.slice(-8);
+  if (tr.length > 1) {
+    S("polyline", { points: tr.map(q => `${x(q.sd)},${y(q.mean)}`).join(" "), fill: "none", stroke: cssv("--accent"), "stroke-opacity": 0.45, "stroke-width": 2, "stroke-dasharray": "4 4" }, c.svg);
+    tr.slice(0, -1).forEach((q, i) => S("circle", { cx: x(q.sd), cy: y(q.mean), r: 4, fill: cssv("--accent"), "fill-opacity": 0.2 + 0.5 * i / tr.length }, c.svg));
+  }
+  if (p) {
+    S("circle", { cx: x(p.sd), cy: y(p.mean), r: 9, fill: cssv("--accent"), stroke: cssv("--surface"), "stroke-width": 2.5 }, c.svg);
+    const right = x(p.sd) < c.w - 120;
+    S("text", { x: x(p.sd) + (right ? 13 : -13), y: y(p.mean) - 10, "text-anchor": right ? "start" : "end", class: "lbl-accent" }, c.svg).textContent = "Your portfolio";
+  }
+  // hover targets
+  const pts = STOCKS.concat([BENCH]);
+  pts.forEach(s => {
+    const h = S("circle", { cx: x(s.sd), cy: y(s.mean), r: 11, fill: "transparent", style: "cursor:pointer" }, c.svg);
+    h.addEventListener("pointerenter", () => showTip(c, `<b>${s.name}</b><br><span class="num">return ${pct(s.mean)} · risk ${pct(s.sd)}</span>${s.t === "SPY" ? "" : `<br>${sel.has(s.t) ? "Click to remove" : "Click to add"}`}`, x(s.sd), y(s.mean)));
+    h.addEventListener("pointerleave", () => hideTip(c));
+    if (s.t !== "SPY") h.addEventListener("click", () => toggle(s.t));
+  });
+}
+
+/* ---------------- chart 2: growth ---------------- */
+function renderGrowth(p) {
+  const c = svgFor("growth", 330);
+  const m = { l: 58, r: 74, t: 14, b: 30 };
+  const yrs = [2015].concat(YEARS);
+  const series = state.sel.map(t => ({ s: BY[t], v: growth(BY[t].r) }));
+  const bench = growth(BENCH.r);
+  const port = p ? growth(p.r) : null;
+  let hi = Math.max(...bench, ...(port || [0]), ...series.flatMap(q => q.v));
+  hi = Math.max(hi, 150000);
+  const step = niceStep(hi, 5), top = Math.ceil(hi / step) * step;
+  const x = i => m.l + (i / (yrs.length - 1)) * (c.w - m.l - m.r);
+  const y = v => m.t + (1 - v / top) * (c.h - m.t - m.b);
+  const ticks = []; for (let t = 0; t <= top + 1; t += step) ticks.push(t);
+  gridY(c.svg, m, c.w, y, ticks, t => t >= 1e6 ? "HK$" + (t / 1e6).toFixed(t % 1e6 ? 1 : 0) + "m" : "HK$" + Math.round(t / 1000) + "k");
+  yrs.forEach((yr, i) => { if (i % 2 === 0 || c.w > 520) S("text", { x: x(i), y: c.h - m.b + 16, "text-anchor": "middle", class: "tick" }, c.svg).textContent = String(yr).slice(2) === "15" ? "2015" : "’" + String(yr).slice(2); });
+  const path = v => v.map((val, i) => `${i ? "L" : "M"}${x(i)} ${y(val)}`).join(" ");
+  series.forEach(q => S("path", { d: path(q.v), fill: "none", stroke: cssv("--dot"), "stroke-width": 1.5, "stroke-opacity": 0.9 }, c.svg));
+  S("path", { d: path(bench), fill: "none", stroke: cssv("--ink-2"), "stroke-width": 1.8, "stroke-dasharray": "5 4" }, c.svg);
+  if (port) S("path", { d: path(port), fill: "none", stroke: cssv("--accent"), "stroke-width": 3, "stroke-linejoin": "round" }, c.svg);
+  // end labels (avoid overlap)
+  const ends = [];
+  if (port) ends.push({ v: port[port.length - 1], txt: "You", cls: "lbl-accent" });
+  ends.push({ v: bench[bench.length - 1], txt: "S&P 500", cls: "lbl" });
+  ends.sort((a, b) => y(a.v) - y(b.v));
+  let last = -99; ends.forEach(e => { let yy = y(e.v) + 4; if (yy - last < 15) yy = last + 15; last = yy;
+    S("text", { x: c.w - m.r + 6, y: yy, class: e.cls }, c.svg).textContent = `${e.txt} ${Math.round(e.v / 1000)}k`; });
+  // hover crosshair
+  const cross = S("line", { y1: m.t, y2: c.h - m.b, stroke: cssv("--muted"), "stroke-width": 1, visibility: "hidden" }, c.svg);
+  const hit = S("rect", { x: m.l, y: m.t, width: c.w - m.l - m.r, height: c.h - m.t - m.b, fill: "transparent" }, c.svg);
+  const onMove = ev => {
+    const r = c.svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * (c.w / r.width);
+    const i = Math.max(0, Math.min(yrs.length - 1, Math.round((px - m.l) / ((c.w - m.l - m.r) / (yrs.length - 1)))));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    let rows = [];
+    if (port) rows.push(`<b>Your portfolio</b> <span class="num">HK$${Math.round(port[i]).toLocaleString()}</span>`);
+    rows.push(`S&amp;P 500 <span class="num">HK$${Math.round(bench[i]).toLocaleString()}</span>`);
+    const sorted = series.slice().sort((a, b) => b.v[i] - a.v[i]);
+    sorted.slice(0, 5).forEach(q => rows.push(`${q.s.short} <span class="num">HK$${Math.round(q.v[i]).toLocaleString()}</span>`));
+    if (sorted.length > 5) rows.push(`and ${sorted.length - 5} more`);
+    showTip(c, `<b>End of ${yrs[i]}</b><br>` + rows.join("<br>"), x(i), m.t + 30);
+  };
+  hit.addEventListener("pointermove", onMove);
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(c); });
+}
+
+/* ---------------- chart 3: correlation grid ---------------- */
+function hexToRgb(h) { h = h.replace("#", ""); if (h.length === 3) h = h.split("").map(ch => ch + ch).join(""); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function mix(a, b, t) { const A = hexToRgb(a), B = hexToRgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; }
+function divColor(rho) { return rho < 0 ? mix(cssv("--div-mid"), cssv("--div-neg"), Math.min(1, -rho)) : mix(cssv("--div-mid"), cssv("--div-pos"), Math.min(1, rho)); }
+function lum(rgb) { const v = rgb.match(/\d+/g).map(Number).map(c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+function renderCorr(p) {
+  const n = state.sel.length;
+  const box = document.getElementById("corr");
+  const leg = document.getElementById("corrlegend");
+  document.getElementById("avgcorr").textContent = p && p.avgCorr !== null ? `average correlation ${fmtR(p.avgCorr)}` : "";
+  leg.innerHTML = `<span>move opposite <i class="gradbar" style="background:linear-gradient(90deg,${cssv("--div-neg")},${cssv("--div-mid")},${cssv("--div-pos")})"></i> move together</span><span><i class="sw-dot" style="background:${cssv("--diag")};border-radius:2px"></i>diagonal: each stock's own risk</span>`;
+  if (n < 2) {
+    box.innerHTML = `<p class="empty" style="padding:30px 4px">Add at least two stocks to see how they move together. Each square will show the correlation of one pair, like the covariance grid from class.</p>`;
+    return;
+  }
+  const labW = Math.min(110, 18 + 7 * Math.max(...state.sel.map(t => BY[t].short.length)));
+  const avail = Math.max(260, box.clientWidth || 500);
+  const cell = Math.max(14, Math.min(46, Math.floor((avail - labW - 8) / n)));
+  const topH = n > 6 ? labW * 0.72 : 22;
+  const h = topH + cell * n + 6;
+  const c = svgFor("corr", h);
+  const rs = state.sel.map(t => BY[t].r);
+  state.sel.forEach((t, i) => {
+    S("text", { x: labW - 6, y: topH + cell * i + cell / 2 + 4, "text-anchor": "end", class: "lbl", style: cell < 18 ? "font-size:10px" : "" }, c.svg).textContent = BY[t].short;
+    const tx = labW + cell * i + cell / 2;
+    if (n > 6) S("text", { x: tx, y: topH - 4, transform: `rotate(-50 ${tx} ${topH - 4})`, class: "lbl", style: cell < 18 ? "font-size:10px" : "" }, c.svg).textContent = BY[t].short;
+    else S("text", { x: tx, y: topH - 6, "text-anchor": "middle", class: "lbl" }, c.svg).textContent = BY[t].short.length > 8 && cell < 70 ? BY[t].short.slice(0, 7) + "." : BY[t].short;
+  });
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const diag = i === j;
+    const rho = diag ? 1 : corr(rs[i], rs[j]);
+    const fill = diag ? cssv("--diag") : divColor(rho);
+    const rx = labW + cell * j, ry = topH + cell * i;
+    S("rect", { x: rx + 1, y: ry + 1, width: cell - 2, height: cell - 2, rx: 3, fill }, c.svg);
+    if (cell >= 34) {
+      const ink = diag ? cssv("--surface") : (lum(fill) > 0.35 ? "#14202b" : "#ffffff");
+      S("text", { x: rx + cell / 2, y: ry + cell / 2 + 4, "text-anchor": "middle", style: `fill:${ink};font-family:var(--font-mono);font-size:${cell >= 42 ? 11.5 : 10}px` }, c.svg).textContent = diag ? f1(BY[state.sel[i]].sd) : fmtR(rho);
+    }
+    const hit = S("rect", { x: rx, y: ry, width: cell, height: cell, fill: "transparent" }, c.svg);
+    const a = BY[state.sel[i]], b = BY[state.sel[j]];
+    hit.addEventListener("pointerenter", () => showTip(c, diag ? `<b>${a.name}</b><br>own risk <span class="num">${pct(a.sd)}</span>` : `<b>${a.short} &amp; ${b.short}</b><br>correlation <span class="num">${fmtR(rho)}</span>`, rx + cell / 2, ry));
+    hit.addEventListener("pointerleave", () => hideTip(c));
+  }
+}
+
+/* ---------------- chart 4: diversification curve ---------------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const CURVE = (() => {
+  const rnd = mulberry32(7), N = STOCKS.length, out = [];
+  for (let k = 1; k <= N; k++) {
+    const sds = [];
+    const draws = k === N ? 1 : 400;
+    for (let d = 0; d < draws; d++) {
+      const idx = STOCKS.map((_, i) => i);
+      for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+      const pick = idx.slice(0, k);
+      const r = YEARS.map((_, y) => pick.reduce((s, i) => s + STOCKS[i].r[y], 0) / k);
+      sds.push(sdev(r));
+    }
+    sds.sort((a, b) => a - b);
+    const q = f => sds[Math.min(sds.length - 1, Math.floor(f * sds.length))];
+    out.push({ k, avg: mean(sds), lo: q(0.1), hi: q(0.9) });
+  }
+  return out;
+})();
+function renderCurve(p) {
+  const c = svgFor("curve", 300);
+  const m = { l: 46, r: 16, t: 14, b: 40 };
+  const N = STOCKS.length;
+  const x = k => m.l + ((k - 1) / (N - 1)) * (c.w - m.l - m.r);
+  const y = v => m.t + (1 - v / 40) * (c.h - m.t - m.b);
+  gridY(c.svg, m, c.w, y, [0, 10, 20, 30, 40], t => t + "%");
+  [1, 5, 10, 15, 20, 23].forEach(k => S("text", { x: x(k), y: c.h - m.b + 16, "text-anchor": "middle", class: "tick" }, c.svg).textContent = k);
+  S("text", { x: (m.l + c.w - m.r) / 2, y: c.h - 4, "text-anchor": "middle" }, c.svg).textContent = "Number of stocks (equal weights)";
+  S("text", { x: 12, y: (m.t + c.h - m.b) / 2, transform: `rotate(-90 12 ${(m.t + c.h - m.b) / 2})`, "text-anchor": "middle" }, c.svg).textContent = "Risk";
+  const band = CURVE.map(q => `${x(q.k)},${y(q.hi)}`).concat(CURVE.slice().reverse().map(q => `${x(q.k)},${y(q.lo)}`)).join(" ");
+  S("polygon", { points: band, fill: cssv("--accent-soft") }, c.svg);
+  S("polyline", { points: CURVE.map(q => `${x(q.k)},${y(q.avg)}`).join(" "), fill: "none", stroke: cssv("--ink-2"), "stroke-width": 2 }, c.svg);
+  // S&P 500 reference
+  S("line", { x1: m.l, x2: c.w - m.r, y1: y(BENCH.sd), y2: y(BENCH.sd), stroke: cssv("--ink-2"), "stroke-dasharray": "5 4", "stroke-width": 1.3 }, c.svg);
+  S("text", { x: c.w - m.r, y: y(BENCH.sd) - 6, "text-anchor": "end" }, c.svg).textContent = `S&P 500: ${pct(BENCH.sd)}`;
+  if (p) {
+    const k = Math.min(N, p.n);
+    S("circle", { cx: x(k), cy: y(Math.min(40, p.sd)), r: 8, fill: cssv("--accent"), stroke: cssv("--surface"), "stroke-width": 2.5 }, c.svg);
+    const right = x(k) < c.w - 90;
+    S("text", { x: x(k) + (right ? 12 : -12), y: y(Math.min(40, p.sd)) - 9, "text-anchor": right ? "start" : "end", class: "lbl-accent" }, c.svg).textContent = `You: ${pct(p.sd)}`;
+  }
+  const hit = S("rect", { x: m.l, y: m.t, width: c.w - m.l - m.r, height: c.h - m.t - m.b, fill: "transparent" }, c.svg);
+  hit.addEventListener("pointermove", ev => {
+    const r = c.svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * (c.w / r.width);
+    const k = Math.max(1, Math.min(N, Math.round(1 + (px - m.l) / ((c.w - m.l - m.r) / (N - 1)))));
+    const q = CURVE[k - 1];
+    showTip(c, `<b>${k} random stock${k > 1 ? "s" : ""}</b><br>average risk <span class="num">${pct(q.avg)}</span>${k < N ? `<br>middle 80%: <span class="num">${f1(q.lo)}–${pct(q.hi)}</span>` : ""}`, x(k), y(q.avg));
+  });
+  hit.addEventListener("pointerleave", () => hideTip(c));
+}
+
+/* ---------------- table ---------------- */
+function renderTable(p) {
+  const wrap = document.getElementById("tablewrap");
+  if (wrap.hidden) return;
+  if (!p) { wrap.innerHTML = `<p class="empty">Pick a stock to see its yearly returns.</p>`; return; }
+  const cols = state.sel.map(t => BY[t]);
+  let h = `<table><thead><tr><th>Year</th>${cols.map(s => `<th>${s.short}</th>`).join("")}<th class="pf">Your portfolio</th><th>S&amp;P 500</th></tr></thead><tbody>`;
+  YEARS.forEach((yr, i) => { h += `<tr><td>${yr}</td>${cols.map(s => `<td>${signed(s.r[i])}</td>`).join("")}<td class="pf">${signed(p.r[i])}</td><td>${signed(BENCH.r[i])}</td></tr>`; });
+  h += `<tr class="sum"><td>Average</td>${cols.map(s => `<td>${pct(s.mean)}</td>`).join("")}<td class="pf">${pct(p.mean)}</td><td>${pct(BENCH.mean)}</td></tr>`;
+  h += `<tr class="sum"><td>Risk (σ)</td>${cols.map(s => `<td>${pct(s.sd)}</td>`).join("")}<td class="pf">${pct(p.sd)}</td><td>${pct(BENCH.sd)}</td></tr>`;
+  h += `<tr><td>Weight</td>${cols.map((s, i) => `<td>${Math.round(p.w[i] * 100)}%</td>`).join("")}<td class="pf">100%</td><td></td></tr></tbody></table>`;
+  wrap.innerHTML = h;
+}
+
+/* ---------------- update loop ---------------- */
+function update(pushTrail, sliding) {
+  const p = portfolio();
+  if (pushTrail && p) {
+    const last = state.trail[state.trail.length - 1];
+    if (!last || Math.abs(last.sd - p.sd) > 1e-9 || Math.abs(last.mean - p.mean) > 1e-9) state.trail.push({ sd: p.sd, mean: p.mean });
+    if (state.trail.length > 12) state.trail.shift();
+  }
+  syncShelf();
+  if (sliding && p) state.sel.forEach((t, i) => { const e = document.getElementById("wt-" + t); if (e) e.textContent = Math.round(p.w[i] * 100) + "%"; });
+  else renderHoldings(p);
+  renderTiles(p); renderMissions(p);
+  renderCharts(p); renderTable(p);
+}
+function renderCharts(p) { renderScatter(p); renderGrowth(p); renderCorr(p); renderCurve(p); }
+
+document.getElementById("equal").addEventListener("change", e => { state.equal = e.target.checked; update(true); });
+document.getElementById("tabletoggle").addEventListener("click", e => {
+  const wrap = document.getElementById("tablewrap"); wrap.hidden = !wrap.hidden;
+  e.target.setAttribute("aria-expanded", String(!wrap.hidden));
+  e.target.textContent = wrap.hidden ? "Show yearly returns" : "Hide yearly returns";
+  renderTable(portfolio());
+});
+let rz; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => renderCharts(portfolio())); }).observe(document.querySelector(".charts"));
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => renderCharts(portfolio()));
+new MutationObserver(() => renderCharts(portfolio())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+renderPresets(); renderShelf();
+state.trail = [{ sd: BY.DAL.sd, mean: BY.DAL.mean }];
+update(true);
+</script>
+
+</body>
+</html>
